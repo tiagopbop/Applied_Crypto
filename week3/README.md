@@ -39,6 +39,7 @@ After this we confirmed, that **openssl_dec.txt** is the same as **text1.txt**
 
 
 ## Task 3
+* #### Task 3.1
 
 Using OpenSSL we encrypted the same message and stored it in **to_change.txt**. Next we changed one byte and decrypted the message.
 
@@ -54,3 +55,69 @@ Then we manually changed 1 byte and decrypted
 
 The decrypted text looked like this:
 ![Comparison](images/changedbyte.png)
+
+
+Looking carefully at the text we notice that a block of text (16 bytes) are random data.
+
+* #### Task 3.2
+
+After some research we dicovered that corrupting the IV and the first ciphertext block, still lets us recover most of the file, with the following conditions: 
+
+* The first plaintext block will be completely corrupted (because of the IV)
+
+* The second plaintext block will be completely corrupted (because of the first ciphertext block)
+
+* All the remaining blocks will decrypt perfectly
+
+This happens **because** in CBC decryption, each block only depends on itself and the previous ciphertext block.
+
+* #### Task 3.3
+
+If the message is n-1 bits long, instead of n bits, we cannot recover the file. This happens because CBC operates on fixed 16 bytes block, so if we remove a single bit at the start, all block boundaries will shift. The only way to prevent this would be to add a padding.
+
+* #### Task 3.4
+It is possible to fix it without re-encrypting the whole text:
+
+* The first byte is in the first plaintext block
+
+* During decryption of block 1: Plaintext₁ = `Decrypt(Ciphertext₁)` ⊕ `IV`
+
+* The wrong plaintext was `h` and we want `H`
+
+* Calculate the XOR difference: diff = `h` ⊕ `H`
+
+* Modify the IV: `New_IV` = `Old_IV` ⊕ `diff`
+
+
+## Task 4
+* #### Task 4.1
+
+Once again, using OpenSSL we encrypted the same message and stored it in **to_change_CTR.txt**. Next we changed one byte and decrypted the message.
+
+The commands and conclusions were as follows:
+
+* openssl enc -e -aes-128-ctr -in text1.txt -out to_change_CTR.txt
+`with **teste** password`
+
+Then we manually changed 1 byte and decrypted
+
+* openssl enc -d -aes-128-ctr -in to_change_CTR.txt -out changed_CTR.txt
+`using the same password`
+
+The decrypted text looked like this:
+![Comparison_ctr](images/changedbyte_ctr.png)
+
+
+Looking at the text we noticed that the whole file was corrupted! After looking with more attention, we discovered that this happened, because we didn's specify neither the  `IV` nor the `key`, which made the `CTR` mode salt our file.
+
+* #### Task 4.2
+
+Same as 3.2
+
+* #### Task 4.3
+
+Same as 3.3
+
+* #### Task 4.4
+
+In CTR mode we can do something similar to `3.3`, by modifying the first byte of the ciphertext directly(since plaintext[i] = ciphertext[i] XOR keystream[i]), but this directly corrupts the ciphertext rather than just adjusting an IV parameter.
