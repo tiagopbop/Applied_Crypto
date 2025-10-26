@@ -51,3 +51,22 @@
 A: Just 1 encryption oracle call is sufficient to break IND-CPA security.   
 
 #### 2. Describe how one can construct an attacker against the IND-CPA experiment running this encryption scheme.
+
+1. Make one encryption query before the challenge:
+ - Choose a known message M (e.g., 32 bytes of zeros)
+ - Query the encryption oracle to get ciphertext C
+ - Recover the keystream: K = M ⊕ C
+
+2. Brute force the LFSR state (only 1,009 possibilities).
+
+3. Predict the next keystream:
+- Continue the LFSR from the recovered state
+- Generate the keystream that will be used for the challenge ciphertext
+
+4. Decrypt the challenge:
+- Receive challenge ciphertext C* (encryption of either m0 or m1)
+- XOR C* with the predicted keystream to recover the plaintext
+- Compare with m0 and m1 to determine which was encrypted
+
+**Once the attacker recovers the state, the deterministic nature of the LFSR means that he can predict all future keystream bytes.**
+
