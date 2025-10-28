@@ -82,7 +82,7 @@ Given a larger L, the amount of possible hashes will increase, and the
 probability of a collision happening will decrease. 
 
 For L = 10, or an 80-bit hash, the probability of a collision happening is 
-1/(2^40) = 1(2^80/2). 
+1/(2^40) = 1/(2^80/2). 
 
 ## Q3: Weak ciphers
 
