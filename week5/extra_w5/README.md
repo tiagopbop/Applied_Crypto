@@ -34,13 +34,55 @@
 
 ## Q2: Rho method to find Hash collisions
 
-#### 1. Given a hash function with n-bit values, pick some random hash value h1 and define h′1 = h1.
+This hash-collision finding solution, solves the problem of attacks such 
+as *Naive Birthday Attacks*, where the attacks require too much memory. 
 
-#### 2. Compute h2 = H(h1) and h′2 = H(H(h′1)). In the first case, we apply the hash function once. In the second, we apply it twice.
+__How does the Rho method work?__
 
-#### 3. Iterate the process and compute hi+1 = H(hi) and h′i+1 = H(H(h′i)), until you reach a i such that h′i+1 = hi+1
+Assuming we have two pointers, a fast and a slow pointer, that both point to
+the same initial value. If we make the fast pointer hash the pointed value 
+twice in a row, while the slow pointer only hash it once, eventually they 
+will both enter a cycle.
 
-#### 4. If this is the case, then you have found a loop within the possible hash values. How can we find the collision now? Complete the code in rho_exercise.py to do this. Also include a succinct analysis of how long it takes to find these collisions, both in cycle iterations and real time. How does this scale with L?
+__Why are there cycles?__
+
+Loops r a result of the hash's collisions. Since an hash can take an 
+arbitrarily long input and always outputs a fixed size digest, there will 
+necessarily be preimages that hash to the same image. This is the pigeonhole 
+principle. 
+So, a hash that's n bits long, will have 2^n different digests. 
+
+This means that if we keep hashing a value, inevitably our digests will
+repeat (cycle), since there r at most 2^n digests. 
+
+__What's the point of using two pointers?__
+
+We know that, eventually, with enough hash operations, our pointer will reach
+a cycle, however, how do we know we are in the cycle? By using a fast and slow 
+pointer, we ensure that the pointers will only point to the same value ONCE 
+they're inside the cycle. 
+If there were no cycles, because the fast pointer is
+moving twice as fast, there would no way for them to meet each other. 
+
+__How long would it take to find collisions?__ 
+
+Since we're working with L = 5, then that means we're using 40-bit hashes. 
+This means that we have a total of 2^40 digests. 
+
+Given the birthday paradox, we know that if we just want to find any collision 
+in a keyspace, then it will take 2^40/2 = 2^20 operations. 
+However, since we're doing 2 hash evaluations for the fast pointer and one 
+for the slow pointer it would take more than just 2^20 operations, more like 
+2^20 * 3 to find a collision (or at least to find that we're in the 
+cycle).
+
+__How does this scale with L?__ 
+
+Given a larger L, the amount of possible hashes will increase, and the 
+probability of a collision happening will decrease. 
+
+For L = 10, or an 80-bit hash, the probability of a collision happening is 
+1/(2^40) = 1(2^80/2). 
 
 ## Q3: Weak ciphers
 
